@@ -2,9 +2,9 @@
 
 [← Profile](../README.md)
 
-Four experiments, reported separately. Each section says what was done, what was scored, what the result was, and what it does not establish. Where the record is public it is linked. Where it is not, that is stated.
+Three experiments on one question, reported separately: can an agent that has not seen the answers work out how two datasets relate, and can what it finds be written as a profile? Each section says what was done, what was scored, what the result was, and what it does not establish. Where the record is public it is linked. Where it is not, that is stated.
 
-The question behind the first three: can an agent that has not seen the answers work out how two datasets relate, and can what it finds be written as a profile?
+Measurements of scale are a separate matter, with [their own page](bounded-memory.md).
 
 ## Round 1: a perfect score from a lookup table
 
@@ -98,26 +98,6 @@ The core rule was found by every agent independently. Both files carry a referen
 - **Three agents.** The two that held the bar share nearly all their correct lines. They are close to one result found twice.
 - **No claim of generalization** to unseen datasets, and none about production use.
 - **The scoring rule** follows the benchmark's description as I had it. I have not confirmed it at the source.
-
-## Scale
-
-**Record:** private, in the RecDiffy.Bulk repository. The engine's own figures are public in [BENCHMARKS.md](https://github.com/m-vaysman/recdiffy.net/blob/main/RecDiffy.NET/docs/BENCHMARKS.md) and [CAPACITY.md](https://github.com/m-vaysman/recdiffy.net/blob/main/RecDiffy.NET/docs/CAPACITY.md).
-
-**Question.** Can the engine reconcile large inputs at flat memory without being changed?
-
-**Method.** RecDiffy.Bulk partitions both inputs into bucket files by key, runs the unmodified engine on each bucket, and merges the results. For inputs that fit in memory, its tests require the merged output to equal the whole-file output byte for byte. It refuses profiles it cannot partition.
-
-**Result.** 1 million generated rows a side, nine columns, a 16-core desktop.
-
-| Run | Time | Peak memory |
-|---|---:|---:|
-| Whole file, engine alone | 130 to 138 s | 15 to 18 GB |
-| In buckets, 1 worker | 159 s | 0.26 GB |
-| In buckets, 8 workers, server garbage collector | 33.5 s | 3.7 GB |
-
-The 8-worker output was compared with a whole-file run and was byte-identical.
-
-**What it does not show.** One machine, one run per bucketed configuration, narrow synthetic rows. The whole-file run fitted in memory, so no input larger than memory was run. Flat memory at larger sizes is the design aim, and here only the 0.26 GB figure supports it. These are measurements, not guarantees. The engine's public benchmarks were taken on a different machine and should not be compared with this table.
 
 ## What would strengthen all of this
 

@@ -11,9 +11,9 @@
 
 Seventeen years of trading, risk and P&L systems at Balyasny, Alphadyne, Ellington, Avenue Capital, Western Asset, Société Générale and Merrill Lynch, in C#, .NET, WPF, SQL Server and Excel-DNA.
 
-I am building software that reconciles two datasets recording the same trades, cash or positions, and explains every difference. It rests on one idea: what a firm knows about its own data should be a reviewed, versioned, testable artifact. Today that knowledge sits in scripts, spreadsheets and people's heads, or is asked of a model again on every run.
+I am building a platform for turning what a firm knows about its own data into a reviewed, versioned, testable artifact, and for checking that knowledge deterministically. Today it sits in scripts, spreadsheets and people's heads, or is asked of a model again on every run.
 
-The engine is public: [RecDiffy.NET](https://github.com/m-vaysman/recdiffy.net). [Try it in the browser](https://m-vaysman.github.io/recdiffy.net/try/).
+The first demonstrated application is reconciliation: two datasets that record the same trades, cash or positions are compared, and every difference is explained. That engine is public: [RecDiffy.NET](https://github.com/m-vaysman/recdiffy.net). [Try it in the browser](https://m-vaysman.github.io/recdiffy.net/try/).
 
 ## Data Theories as Code
 
@@ -72,26 +72,45 @@ flowchart TD
     APP -. planned .-> AG
 ```
 
-Reconciliation is the application demonstrated so far. Private components are described here and are not published.
+Reconciliation is the first demonstrated application. The [other uses](#where-it-could-apply) the design is meant to reach are hypotheses so far. Private components are described here and are not published.
 
 ## What has been measured
 
-Four separate experiments, not one performance claim.
+Three separate experiments on one question: can an agent that has not seen the answers work out how two datasets relate? They are not one performance claim.
 
 | Experiment | Result | What it does not show |
 |---|---|---|
 | **Blind profile discovery, round 1.** One agent, 8 synthetic pairs of files, answer keys hidden. | All 8 scored 100%. Two profiles got there by listing record IDs in lookup tables, 640 per file in one case. | The score could not tell a rule from a list of answers. [#547](https://github.com/m-vaysman/recdiffy.net/issues/547) |
 | **Round 2.** 10 synthetic pairs, separate generator, builder and auditor agents, such tables forbidden. | 10 of 10, with row pairings identical to the hidden reference. | Every pair was solvable by design. The record is on an open pull request, [#554](https://github.com/m-vaysman/recdiffy.net/pull/554). |
 | **A public bank cash benchmark.** 32,048 bank lines. Agents without the answers look for rules on the lines two tuned passes left unmatched. | Correctly matched lines rose from 84.01% to 93.23%, with 99.85% of matches correct, as the agent's script. Restated afterwards as engine runs: 92.39% and 93.42%, by two ways of pairing repeated rows. | One file. The starting passes were tuned against the answers. The engine restatement was not blind and needs a column extracted before the engine reads the file. Record not yet public. |
-| **Scale.** 1 million generated rows a side. | Whole file: 130 to 138 s, 15 to 18 GB. Partitioned, 8 workers: 33.5 s, 3.7 GB, byte-identical output. | Synthetic rows, one machine. No input larger than memory was run. Private record. |
 
 The third experiment tests the idea most directly. Rules an agent found were restated as engine runs and scored about the same. In that form they can be read, reviewed, versioned and run again without the agent.
 
 → [The experiments: method, scoring and limits](docs/experiments.md)
 
+## One decision, traced
+
+The engine is functional-first: its stages are pure, its results immutable, and mutation is confined to local builders. That makes it deterministic and checkable. It also holds both files in memory, and one million rows a side took about 18 GB.
+
+The ways out were to port the engine, to change types that are closed once shipped, or to leave the engine alone and feed it pieces. I asked an agent what the large data systems do, since the problem could not be new. Its survey pointed to partitioning by key, as databases have done since the Grace hash join of the early 1980s. From there I proposed cutting the input into batches of a size the engine already handles well, so that the engine stays unchanged and only a wrapper around it is new. My version for unsorted files cut by position, which gives wrong answers. The agent's correction, to route each row by a hash of its key, is the textbook algorithm.
+
+RecDiffy.Bulk is the result. It partitions both inputs by key, runs the unmodified engine on each bucket, and merges. The test is that its output equals a whole-file run byte for byte, which only a deterministic engine makes possible. At one million generated rows a side, under the same settings: 77.6 s and 3.8 GB against 220.1 s and 16.0 GB, with identical output. The first byte-identical million-row run came three days after the limit was measured.
+
+→ [The decision in full, and how the design differs from a textbook Grace hash join](docs/bounded-memory.md)
+
+The same pattern recurs: a decision in this work usually has a counterpart established elsewhere.
+
+| Decision | Established counterpart |
+|---|---|
+| Pure stages, immutable results, mutation confined | Functional programming, which I first met in Matthias Felleisen's introductory course at Northeastern University |
+| Partition by key and run the unchanged engine on each part | The Grace hash join. In record matching, blocking |
+| No agent certifies its own work | Separation of duties in financial institutions |
+| Hidden answer keys, a protocol written before the run, a held-out half, an agent whose job is to refute | Experimental method |
+| A profile is diffed, reviewed and versioned like source | Infrastructure as Code |
+
 ## How it is built
 
-The software is written by AI agents under one rule taken from financial institutions: **separation of duties**. No agent certifies its own work. A passing test suite is evidence, not permission to merge.
+The software is written by AI agents under one rule, which financial institutions call **separation of duties**. No agent certifies its own work. A passing test suite is evidence, not permission to merge.
 
 1. **Challenge the code.** Reviewers read the change looking for defects.
 2. **Challenge the reviewers.** Skeptic agents try to refute each finding.
