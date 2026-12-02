@@ -145,6 +145,20 @@ New tests go in new files. A test agent that finds a defect reports it with a fa
 
 All of these are in the engine's public agent instructions, linked above.
 
+### The rules as one portable skill
+
+On 2 December 2026 the rules above were consolidated into a single skill that does not depend on any one repository: [C# seam architecture](../skills/csharp-seam-architecture/SKILL.md), with [reference examples](../skills/csharp-seam-architecture/examples.md). It is new. No recorded work has been done under it yet, and where a repository's own instructions differ, the skill says the repository wins.
+
+What it adds to the rules above:
+
+- **Four kinds of ticket.** DEFECT, EXTEND, CHANGE and CONSOLIDATE. A defect in shipped code may be repaired in place, but not on the implementer's word: the pull request must record the observed behaviour, authoritative evidence of the intended behaviour, a reproduction, and the smallest scope of change. This differs from the engine's rule, which repairs a shipped rule by replacing it.
+- **Two phases.** An architect agent delivers a skeleton with no business logic: immutable data definitions, narrow interfaces with one-line purpose statements, stubs that throw, failing acceptance tests, and a table that assigns each implementer its files. Implementers then fill in logic and may edit only those files. The data-first order follows Felleisen's design recipe.
+- **Three tiers of test.** Implementers own unit tests, may change a regression test only with a stated old-to-new justification, and may not touch acceptance or contract tests.
+- **A way to stop.** An implementer who cannot meet a contract cleanly returns `CONTRACT_BLOCKED` with the exact symbol and the smallest contract change needed, and edits nothing.
+- **Illegal states made unrepresentable.** Mutually exclusive states are closed record hierarchies with an exhaustive `Match`, so that adding a case breaks compilation at every caller.
+
+The skill states its own limit: prompt rules deter drift, and hard enforcement, meaning write-set checks and held-back acceptance tests, has to run outside the implementer's control.
+
 ### What the rules do not do
 
 A written rule does not guarantee compliance. An agent can still open a closed class. The rules make that visible in the diff and name it as a failure, and the levels of challenge above are what catch it.

@@ -121,7 +121,7 @@ Then I decide whether it is merged.
 
 **One case.** An implementation arrived with 2,150 of 2,150 tests passing. A separate audit of the tests passed the suite and recommended merging. Independent verification then wrote five further tests, each demonstrating a defect the suite had missed, and returned a fail. I rejected the integration. The first correction passed the test audit again and failed verification again. As of 30 November 2026 the corrected feature awaits re-verification and is not merged.
 
-The agents work under written rules that keep a change small enough to check: shipped code is [extended, not edited](https://github.com/m-vaysman/skills-and-prompts/blob/main/skills/extend-not-edit-4/SKILL.md), a specification outranks the code, and nothing is merged without my decision. Roles are assigned by hand. This is a human-directed process, not an autonomous one.
+The agents work under written rules that keep a change small enough to check: shipped code is [extended, not edited](https://github.com/m-vaysman/skills-and-prompts/blob/main/skills/extend-not-edit-4/SKILL.md), a specification outranks the code, and nothing is merged without my decision. The rules are also written as one portable skill, [C# seam architecture](skills/csharp-seam-architecture/SKILL.md). Roles are assigned by hand. This is a human-directed process, not an autonomous one.
 
 → [The method, the roles, the rules and the case in full](docs/engineering-method.md)
 
