@@ -1,6 +1,6 @@
 # Verified Reference Examples (v2.1)
 
-All C# examples below compile standalone under `<Nullable>enable</Nullable>` with zero null-forgiving operators (`!`), zero third-party DI packages, strict invariant enforcement, and zero repo coupling.
+The C# examples below are written for `<Nullable>enable</Nullable>` with zero null-forgiving operators (`!`), zero third-party DI packages, strict invariant enforcement, and zero repo coupling. They are illustrations, not complete programs: supporting types such as `Money`, `Fill`, `OrderId` and the notice senders are assumed and not defined here.
 
 ## 1. Felleisen Architect Skeleton + True Compile-Time Exhaustive `Match`
 
